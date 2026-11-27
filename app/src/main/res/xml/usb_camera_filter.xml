@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Clase 6 = cámaras (imagen fija, PTP/MTP) -->
+    <usb-device class="6" />
+</resources>

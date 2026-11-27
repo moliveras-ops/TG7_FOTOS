@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="acc">#1F5F99</color>
+    <color name="danger">#B3261E</color>
+    <color name="ok">#1D7A4A</color>
+
+    <style name="Theme.TG7" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/acc</item>
+        <item name="colorSecondary">@color/acc</item>
+    </style>
+</resources>

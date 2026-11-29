@@ -30,4 +30,7 @@ interface PhotoSource {
     /** maxPx = 0 descarga la foto original. */
     suspend fun download(p: CamPhoto, maxPx: Int, out: OutputStream)
     fun close() {}
+    /** Diagnóstico de tiempos desde el último reinicio (vacío si no aplica). */
+    fun diagReset() {}
+    fun diag(): String = ""
 }

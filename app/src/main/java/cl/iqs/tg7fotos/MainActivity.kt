@@ -339,6 +339,7 @@ class MainActivity : AppCompatActivity() {
             var ok = 0
             var lastError: String? = null
             val bytes = AtomicLong(0)
+            s.diagReset()
             val t0 = SystemClock.elapsedRealtime()
             var current = 1
             // Velocidad en vivo cada medio segundo
@@ -373,7 +374,7 @@ class MainActivity : AppCompatActivity() {
             }
             val secs = (SystemClock.elapsedRealtime() - t0) / 1000.0
             val perPhoto = if (ok > 0) String.format(Locale.US, "%.1f s/foto", secs / ok) else ""
-            val stats = "${mb(bytes.get())} en ${String.format(Locale.US, "%.0f", secs)} s · ${speed(bytes.get(), secs)} · $perPhoto"
+            val stats = "${mb(bytes.get())} en ${String.format(Locale.US, "%.0f", secs)} s · ${speed(bytes.get(), secs)} · $perPhoto" + s.diag().let { if (it.isEmpty()) "" else " · $it" }
             adapter.setDone(prefs.done)
             adapter.clearSelection()
             if (lastError == null) {

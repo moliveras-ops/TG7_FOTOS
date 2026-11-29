@@ -10,6 +10,7 @@ import java.io.OutputStream
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Calendar
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Cámara Olympus / OM System (TG-5, TG-6, TG-7…) por Wi-Fi, con el teléfono
@@ -26,6 +27,19 @@ class CameraClient(private val network: Network) : PhotoSource {
 
     private val mutex = Mutex()
 
+    // Diagnóstico: cuánto tarda la cámara en responder vs. cuánto en entregar los datos
+    private val dCount = AtomicLong()
+    private val dWaitMs = AtomicLong()
+    private val dBodyMs = AtomicLong()
+
+    override fun diagReset() { dCount.set(0); dWaitMs.set(0); dBodyMs.set(0) }
+    override fun diag(): String {
+        val n = dCount.get()
+        if (n == 0L) return ""
+        return String.format(java.util.Locale.US, "cámara tarda %.1f s en responder por foto, %.1f s en entregarla",
+            dWaitMs.get() / 1000.0 / n, dBodyMs.get() / 1000.0 / n)
+    }
+
     private suspend fun <T> request(path: String, readTimeoutMs: Int = 10_000, block: (HttpURLConnection) -> T): T =
         mutex.withLock {
             withContext(Dispatchers.IO) {
@@ -35,12 +49,18 @@ class CameraClient(private val network: Network) : PhotoSource {
                 conn.setRequestProperty("User-Agent", "OI.Share v2")
                 conn.setRequestProperty("Host", HOST)
                 // Sin disconnect(): la conexión se reutiliza (keep-alive) entre fotos
+                val t0 = System.nanoTime()
                 val code = conn.responseCode
+                val t1 = System.nanoTime()
                 if (code != 200) {
                     runCatching { conn.errorStream?.close() }
                     throw IOException("la cámara respondió $code")
                 }
-                block(conn)
+                val r = block(conn)
+                dCount.incrementAndGet()
+                dWaitMs.addAndGet((t1 - t0) / 1_000_000)
+                dBodyMs.addAndGet((System.nanoTime() - t1) / 1_000_000)
+                r
             }
         }
 
